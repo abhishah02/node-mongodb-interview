@@ -3,14 +3,19 @@ const ObjectId = require("mongoose");
 
 async function createUser(req, res) {
     try {
-        await User.create(req.body)
+        const userData = req.body;
+        if (req.file) {
+            userData.profilepic = req.file.filename;
+        }
+        const user = await User.create(userData)
 
-        return res.json({
+        return res.status(201).json({
             st: true,
             msg: "User Successfully Created.",
+            data: user
         });
     } catch (err) {
-        return res.json({
+        return res.status(500).json({
             st: false,
             msg: err.message,
         });
@@ -27,13 +32,13 @@ async function listUsers(req, res) {
             .skip((page - 1) * per_page)
             .exec();
 
-        return res.json({
+        return res.status(200).json({
             st: true,
             total_page: Math.ceil(total_user / per_page),
             data: users,
         });
     } catch (err) {
-        return res.json({
+        return res.status(500).json({
             st: false,
             msg: err.message,
         });
@@ -42,15 +47,19 @@ async function listUsers(req, res) {
 
 async function updateUser(req, res) {
     try {
-        const { _id, name, email } = req.body;
-        await User.findOneAndUpdate(
+        let updateData = req.body;
+        if (req.file) {
+            updateData.profilepic = req.file.filename;
+        }
+        const user = await User.findOneAndUpdate(
             { _id: _id },
-            { name: name, email: email }
+            { ...updateData },
+            { new: true }
         );
 
-        return res.json({ st: true, msg: "User Updated Successfully." });
+        return res.status(200).json({ st: true, msg: "User Updated Successfully.", data: user });
     } catch (err) {
-        return res.json({
+        return res.status(500).json({
             st: false,
             msg: err.message,
         });
@@ -62,9 +71,9 @@ async function deleteUser(req, res) {
         const { _id } = req.body;
         await User.findOneAndDelete({ _id: _id });
 
-        return res.json({ st: true, msg: "User Deleted Successfully." });
+        return res.status(200).json({ st: true, msg: "User Deleted Successfully." });
     } catch (err) {
-        return res.json({
+        return res.status(500).json({
             st: false,
             msg: err.message,
         });

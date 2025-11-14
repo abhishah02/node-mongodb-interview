@@ -44,6 +44,7 @@ async function updateTask(req, res) {
         const task = await Task.findOneAndUpdate(
             { _id: req.body._id, userid: req.user.id },
             { ...req.body },
+            { new: true }
         );
 
         return res.status(200).json({ st: true, msg: "Task Updated Successfully.", data: task });

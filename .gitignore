@@ -5,3 +5,4 @@ build/
 coverage/
 npm-debug.log
 .vscode/
+uploads/
